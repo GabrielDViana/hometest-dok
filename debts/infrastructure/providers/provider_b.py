@@ -5,14 +5,16 @@ from xml.etree import ElementTree
 
 from debts.domain.models import CanonicalDebt
 
-from .base import DebtProvider, ProviderError
-from .data import raw_debts_for
+from .base import DebtProvider, ProviderError, ProviderUnavailable
+from .data import is_unavailable, raw_debts_for
 
 Transport = Callable[[str], str]
 
 
 def _default_transport(plate: str) -> str:
     """Simula a resposta XML do Provedor B."""
+    if is_unavailable(plate):
+        raise ProviderUnavailable(f"provider_b indisponível para {plate}")
     debts = raw_debts_for(plate)
     if not debts:
         # Sem débitos: elemento autofechado conforme exigido pelo enunciado.

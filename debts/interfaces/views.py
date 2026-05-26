@@ -29,10 +29,50 @@ class DebtConsultationView(APIView):
         ),
         examples=[
             OpenApiExample(
-                "Placa de teste",
+                "Sucesso - placa antiga (IPVA + MULTA)",
+                description="Placa no padrão antigo com dois débitos vencidos.",
                 value={"placa": "ABC1234"},
                 request_only=True,
-            )
+            ),
+            OpenApiExample(
+                "Sucesso - placa Mercosul",
+                description="Placa Mercosul; inclui um débito ainda não vencido "
+                "(dias_atraso <= 0, sem juros).",
+                value={"placa": "BRA2E19"},
+                request_only=True,
+            ),
+            OpenApiExample(
+                "Sucesso - sem débitos",
+                description="Placa sem débitos (lista vazia / <debts/>).",
+                value={"placa": "XYZ9999"},
+                request_only=True,
+            ),
+            OpenApiExample(
+                "Erro 400 - placa inválida",
+                description="Placa fora do padrão Mercosul/antigo -> invalid_plate.",
+                value={"placa": "ABC123"},
+                request_only=True,
+            ),
+            OpenApiExample(
+                "Erro 400 - campo desconhecido",
+                description="Corpo com campo não previsto -> invalid_request.",
+                value={"placa": "ABC1234", "documento": "123"},
+                request_only=True,
+            ),
+            OpenApiExample(
+                "Erro 422 - tipo de débito desconhecido",
+                description="Provedor retorna tipo sem regra de juros -> "
+                "unknown_debt_type.",
+                value={"placa": "LIC0001"},
+                request_only=True,
+            ),
+            OpenApiExample(
+                "Erro 503 - provedores indisponíveis",
+                description="Todos os provedores falham (timeout) -> "
+                "all_providers_unavailable.",
+                value={"placa": "ERR0001"},
+                request_only=True,
+            ),
         ],
     )
     def post(self, request):

@@ -27,6 +27,23 @@ curl -X POST http://localhost:8000/api/v1/debitos/consulta \
   -d '{"placa": "ABC1234"}'
 ```
 
+### Placas de exemplo
+
+A fonte simulada já traz placas para cada cenário (também disponíveis como
+exemplos no Swagger):
+
+| Placa | Resultado |
+|---|---|
+| `ABC1234` | 200 — placa antiga, IPVA (atinge teto) + MULTA |
+| `BRA2E19` | 200 — placa Mercosul, inclui débito não vencido (sem juros) |
+| `XYZ9999` | 200 — sem débitos (lista vazia / `<debts/>`) |
+| `ABC123` | 400 — `invalid_plate` |
+| `LIC0001` | 422 — `unknown_debt_type` |
+| `ERR0001` | 503 — `all_providers_unavailable` (provedores em timeout) |
+
+Corpo com campo extra (ex.: `{"placa":"ABC1234","documento":"1"}`) → 400
+`invalid_request`.
+
 ### Documentação (Swagger / OpenAPI)
 
 - Swagger UI: `http://localhost:8000/api/docs/`

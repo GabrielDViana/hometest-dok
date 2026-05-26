@@ -5,14 +5,16 @@ from typing import Callable
 
 from debts.domain.models import CanonicalDebt
 
-from .base import DebtProvider, ProviderError
-from .data import raw_debts_for
+from .base import DebtProvider, ProviderError, ProviderUnavailable
+from .data import is_unavailable, raw_debts_for
 
 Transport = Callable[[str], str]
 
 
 def _default_transport(plate: str) -> str:
     """Simula a resposta JSON do Provedor A."""
+    if is_unavailable(plate):
+        raise ProviderUnavailable(f"provider_a indisponível para {plate}")
     return json.dumps(
         {"vehicle": plate, "debts": raw_debts_for(plate)},
         ensure_ascii=False,
